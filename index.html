@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whittle Studio: Manual Camera, Layer Editor and 3D Materials for iPhone</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Whittle Studio is a manual camera, layer-based photo editor, cutout tool and 3D material maker for iPhone. Free to try, one purchase to unlock. No subscription, no account, and your photos stay on your phone.">
+<meta name="keywords" content="manual camera app, RAW camera iPhone, long exposure, remote camera, photo editor layers, masks, cutout, remove background, seamless texture, PBR material, normal map, no subscription photo editor">
+<link rel="canonical" href="https://lilbomtek22.github.io/">
+<meta name="apple-itunes-app" content="app-id=6821607387">
+<meta name="theme-color" content="#1c3f6b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Whittle Studio">
+<meta property="og:title" content="Whittle Studio: One app. Every tool. No strings.">
+<meta property="og:description" content="Manual camera, layered photo editing, cutouts and 3D materials on iPhone. One purchase. No subscription, no account, nothing uploaded.">
+<meta property="og:url" content="https://lilbomtek22.github.io/">
+<meta property="og:image" content="https://lilbomtek22.github.io/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Whittle Studio",
+  "operatingSystem": "iOS 26 or later",
+  "applicationCategory": "PhotographyApplication",
+  "description": "A manual camera, layer-based photo editor, cutout tool and 3D material maker for iPhone. Free to try, one purchase to unlock. No subscription, no account.",
+  "url": "https://lilbomtek22.github.io/",
+  "downloadUrl": "https://apps.apple.com/us/app/whittle-studio/id6821607387",
+  "image": "https://lilbomtek22.github.io/assets/icon-512.png",
+  "screenshot": "https://lilbomtek22.github.io/assets/shots/home-840.webp",
+  "author": {"@type": "Person", "name": "Dominic Feldi"},
+  "offers": [
+    {"@type": "Offer", "name": "Download", "price": "0", "priceCurrency": "USD"},
+    {"@type": "Offer", "name": "Full Version (one-time purchase)", "price": "4.99", "priceCurrency": "USD"}
+  ]
+}
+</script>
+<style>
+/* Layout: one long scroll over a fixed, blurred beach photo; content sits on frosted glass panes,
+   alternating phone + copy rows, the way Whittle's own Home screen stacks glass cards over a photo. */
+:root{
+  --sky:#1c3f6b;          /* top of the backdrop, the promo screenshots' blue */
+  --ink:#f4f6f9;          /* primary text */
+  --ink-2:rgba(236,241,247,.74);
+  --ink-3:rgba(236,241,247,.52);
+  --ice:#a9cff2;          /* second headline line, as in the screenshots */
+  --amber:#f3c48e;        /* warm accent from the sand */
+  --glass:rgba(22,26,34,.46);
+  --glass-hi:rgba(255,255,255,.10);
+  --edge:rgba(255,255,255,.16);
+  --edge-lo:rgba(255,255,255,.06);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r-lg:28px; --r-md:20px; --r-pill:999px;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 var(--font);letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:url(assets/bg.jpg) center/cover no-repeat,var(--sky)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--ice)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut-r)}
+.glass{background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--glass-hi),0 20px 50px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(28px) saturate(150%);backdrop-filter:blur(28px) saturate(150%)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:50;background:#000;padding:8px 12px}
+
+/* wordmark: aperture is the O */
+.mark{display:inline-flex;align-items:baseline;font-weight:600;letter-spacing:-.01em;white-space:nowrap;color:var(--ink);text-decoration:none}
+.mark img{display:inline-block;height:1.02em;width:auto;margin-left:.05em;margin-right:.02em;transform:translateY(.17em);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+
+/* nav */
+header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;padding-top:12px}
+.nav-in{display:flex;align-items:center;gap:12px;justify-content:space-between;border-radius:var(--r-pill);padding:8px 8px 8px 20px}
+.nav .mark{font-size:19px}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav ul a{display:block;padding:10px 12px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;font-size:15px}
+.nav ul a:hover{color:var(--ink);background:var(--edge-lo)}
+@media (max-width:760px){.nav ul{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:var(--r-pill);font:600 16px/1 var(--font);text-decoration:none;white-space:nowrap}
+.btn-store{background:#fff;color:#0b0d12}
+.btn-store:hover{background:#e9eef5}
+.btn-store .sub{display:block;font-size:11px;font-weight:500;letter-spacing:.02em;opacity:.7;margin-bottom:3px}
+.btn-store .lg{display:block;font-size:19px;letter-spacing:-.01em}
+.btn-store.big{min-height:60px;padding:0 28px;text-align:left}
+.btn-ghost{color:var(--ink);border:1px solid var(--edge);background:var(--edge-lo)}
+.btn-ghost:hover{background:var(--glass-hi)}
+.nav .btn{min-height:40px;font-size:15px}
+
+/* hero */
+.hero{padding-block:64px 40px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero .kicker{font-size:22px;margin:0 0 18px}
+.hero h1{font-size:clamp(44px,7.2vw,84px);line-height:1.02;letter-spacing:-.035em;font-weight:700;margin:0 0 22px;text-wrap:balance}
+.hero h1 span{display:block}
+.hero h1 .l2{color:var(--ice)}
+.hero h1 .l3{color:var(--amber)}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink-2);max-width:34em;margin:0 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fineprint{font-size:14px;color:var(--ink-3);margin:14px 0 0}
+.hero-shot{justify-self:center;width:min(100%,360px);filter:drop-shadow(0 40px 60px rgba(0,0,0,.4))}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero{padding-block:36px 24px}.hero-shot{width:min(100%,330px)}}
+
+/* strings strip */
+.strings{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:var(--r-lg);overflow:hidden}
+.strings div{padding:22px 22px 24px;border-left:1px solid var(--edge-lo);min-width:0}
+.strings div:first-child{border-left:0}
+.strings b{display:block;font-size:19px;letter-spacing:-.01em;margin-bottom:4px}
+.strings span{color:var(--ink-2);font-size:15px}
+@media (max-width:860px){.strings{grid-template-columns:1fr 1fr}.strings div:nth-child(3){border-left:0}.strings div:nth-child(n+3){border-top:1px solid var(--edge-lo)}}
+@media (max-width:440px){.strings{grid-template-columns:1fr}.strings div{border-left:0;border-top:1px solid var(--edge-lo)}.strings div:first-child{border-top:0}}
+
+/* sections */
+section{scroll-margin-top:90px}
+.sec{padding-block:72px 0}
+.eyebrow{font:600 13px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 14px}
+h2{font-size:clamp(34px,4.6vw,54px);line-height:1.05;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+h2 .alt{color:var(--ice)} h2 .warm{color:var(--amber)}
+h3{font-size:20px;letter-spacing:-.01em;margin:0 0 6px}
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:56px}
+.feature.flip .phone{order:2}
+.phone{justify-self:center;width:min(100%,400px)}
+.phone img{filter:drop-shadow(0 30px 50px rgba(0,0,0,.35))}
+.phone img.framed{border-radius:32px;filter:none;box-shadow:0 30px 70px rgba(0,0,0,.3)}
+.phone{width:min(100%,360px)}
+.copy{min-width:0}
+.copy p{color:var(--ink-2);margin:0 0 18px;max-width:34em}
+.points{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+.points li{padding-left:22px;position:relative;color:var(--ink-2)}
+.points li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--ice);transform:rotate(45deg)}
+.points b{color:var(--ink);font-weight:600}
+.spec{font-family:var(--mono);font-size:13.5px;color:var(--amber);letter-spacing:.02em}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tags span{font-size:13px;padding:6px 12px;border-radius:var(--r-pill);border:1px solid var(--edge);color:var(--ink-2)}
+@media (max-width:860px){.feature,.feature.flip{grid-template-columns:1fr;gap:28px;padding-block:40px}.feature.flip .phone{order:0}.phone{width:min(100%,340px)}}
+
+/* panel grid (AI, cutouts) */
+.panel{border-radius:var(--r-lg);padding:clamp(24px,4vw,44px)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.card{border-radius:var(--r-md);padding:20px;background:rgba(255,255,255,.05);border:1px solid var(--edge-lo)}
+.card p{margin:0;color:var(--ink-2);font-size:15.5px}
+.card .spec{display:block;margin-bottom:10px}
+@media (max-width:860px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+
+/* pricing */
+.price{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:14px;margin-top:28px}
+.tier{border-radius:var(--r-lg);padding:28px}
+.tier h3{font-size:22px}
+.tier .amt{font-size:46px;font-weight:700;letter-spacing:-.03em;margin:6px 0 2px}
+.tier .amt small{font-size:16px;font-weight:500;color:var(--ink-3);letter-spacing:0}
+.tier ul{margin:18px 0 0}
+.tier.full{background:rgba(169,207,242,.12);border-color:rgba(169,207,242,.35)}
+@media (max-width:760px){.price{grid-template-columns:1fr}}
+
+/* gallery */
+.gallery-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.gal-btns{display:flex;gap:8px}
+.gal-btns button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);color:var(--ink);font-size:20px;cursor:pointer}
+.gallery{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:24px 0 12px;scrollbar-width:thin;min-width:0}
+.gallery figure{flex:0 0 auto;width:min(68vw,260px);margin:0;scroll-snap-align:start}
+.gallery img{border-radius:22px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.gallery figcaption{font-size:14px;color:var(--ink-3);margin-top:10px}
+
+/* faq */
+.faq{display:grid;gap:10px;margin-top:28px}
+.faq details{border-radius:var(--r-md);padding:0 22px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ink-3);font-weight:400;font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:0 0 20px;color:var(--ink-2);max-width:44em}
+
+/* press */
+.press{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:28px}
+.facts{border-radius:var(--r-lg);padding:26px;margin:0}
+.facts div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--edge-lo)}
+.facts div:first-child{border-top:0}
+.facts dt{color:var(--ink-3);font-size:15px}
+.facts dd{margin:0}
+.kit{border-radius:var(--r-lg);padding:26px;display:flex;flex-direction:column;gap:16px}
+.kit p{margin:0;color:var(--ink-2)}
+.dl{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:760px){.press{grid-template-columns:1fr}.facts div{grid-template-columns:1fr;gap:2px}}
+
+/* closing + footer */
+.closer{margin-top:88px;border-radius:var(--r-lg);padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+.closer img.icon{width:96px;border-radius:22px}
+.closer h2{margin:0 0 6px}
+.closer p{margin:0;color:var(--ink-2)}
+@media (max-width:760px){.closer{grid-template-columns:1fr}}
+footer{padding-block:40px 48px;color:var(--ink-3);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--ink-2);text-decoration:none}
+footer a:hover{color:var(--ink);text-decoration:underline}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in glass">
+      <a class="mark" href="#top" aria-label="Whittle Studio, home">Whittle Studi<img src="assets/aperture.png" alt="" width="182" height="206"></a>
+      <nav aria-label="Sections"><ul>
+        <li><a href="#camera">Camera</a></li>
+        <li><a href="#studio">Studio</a></li>
+        <li><a href="#materials">Materials</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#press">Press</a></li>
+      </ul></nav>
+      <a class="btn btn-store" href="https://apps.apple.com/us/app/whittle-studio/id6821607387">Get the app</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="copy">
+      <p class="kicker"><span class="mark">Whittle Studi<img src="assets/aperture.png" alt="o" width="182" height="206"></span> for iPhone</p>
+      <h1><span>One app.</span><span class="l2">Every tool.</span><span class="l3">No strings.</span></h1>
+      <p class="lede">A manual camera, a layer-based photo editor, cutouts and 3D material maps in one app. Free to try, one purchase to unlock. No subscription, no account, and your photos never leave your phone.</p>
+      <div class="cta-row">
+        <a class="btn btn-store big" href="https://apps.apple.com/us/app/whittle-studio/id6821607387"><span><span class="sub">Download on the</span><span class="lg">App Store</span></span></a>
+        <a class="btn btn-ghost" href="#camera">See what it does</a>
+      </div>
+      <p class="fineprint">Requires iOS 26 or later. The camera and Remote Camera are free to use.</p>
+    </div>
+    <img class="hero-shot" src="assets/shots/home-phone-960.webp" srcset="assets/shots/home-phone-480.webp 480w, assets/shots/home-phone-960.webp 960w" sizes="(max-width:860px) 330px, 380px" width="960" height="2052" alt="Whittle Studio's Home screen with Camera, Remote Camera, Library and Tutorials on frosted glass cards." fetchpriority="high">
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="strings glass" role="list">
+    <div role="listitem"><b>Pay once</b><span>One Full Version purchase. Family Sharing included.</span></div>
+    <div role="listitem"><b>No subscription</b><span>Nothing renews, nothing expires.</span></div>
+    <div role="listitem"><b>No account</b><span>Open it and start. No sign-up screen.</span></div>
+    <div role="listitem"><b>Stays on your phone</b><span>No servers receive your photos. AI runs on device.</span></div>
+  </div>
+</div>
+
+<section id="camera" class="wrap">
+  <div class="feature">
+    <div class="phone"><img loading="lazy" src="assets/shots/camera-phone-960.webp" srcset="assets/shots/camera-phone-480.webp 480w, assets/shots/camera-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="The manual camera with manual focus, ISO 54, a 1/8000 shutter and a live histogram over a stone statue."></div>
+    <div class="copy">
+      <p class="eyebrow">Manual camera · free</p>
+      <h2>Your shot.<br><span class="alt">Your control.</span></h2>
+      <p>Set focus, light sensitivity, shutter speed and white balance yourself, with a live histogram and the readouts along the top. Whatever you set by hand is exactly what the photo is taken with.</p>
+      <ul class="points">
+        <li><b>RAW when you want it.</b> Keep the original DNG for shots you plan to rework, or shoot Flat RAW for textures.</li>
+        <li><b>Long exposure up to five minutes.</b> Silky water, light trails and star trails, built from back-to-back frames. <span class="spec">≤ 300 s</span></li>
+        <li><b>Night, Burst and Bracket.</b> Night stacks frames in the dark; Bracket merges an even-light shot for harsh sun.</li>
+        <li><b>Best Shot</b> keeps the burst photo where the most people have their eyes open.</li>
+        <li><b>Hands-Free shutter.</b> Snap your fingers or hold up a flat palm to take the photo.</li>
+        <li><b>Camera Control</b> on iPhone 16 and later, plus Whittle's camera on the Lock Screen and in Control Center.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="feature flip" id="remote">
+    <div class="phone"><img loading="lazy" class="framed" src="assets/shots/remote-phone-960.webp" srcset="assets/shots/remote-phone-480.webp 480w, assets/shots/remote-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="1534" alt="Two iPhones: one is the camera, the other shows its live view with manual controls and a shutter button."></div>
+    <div class="copy">
+      <p class="eyebrow">Remote Camera · free</p>
+      <h2>Two iPhones.<br><span class="alt">One camera.</span></h2>
+      <p>Prop one iPhone up as the camera and run it from another one nearby. You get the live view, a remote shutter and every manual control.</p>
+      <ul class="points">
+        <li><b>Approval first.</b> A device can only use the camera after you allow it on the camera phone.</li>
+        <li><b>Saves battery.</b> Dim the camera phone's screen while it works.</li>
+        <li><b>Great for group shots,</b> tripod setups, product photos and anything you can't reach.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="studio" class="wrap">
+  <div class="feature">
+    <div class="phone"><img loading="lazy" src="assets/shots/layers-phone-960.webp" srcset="assets/shots/layers-phone-480.webp 480w, assets/shots/layers-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="Studio's Layers sheet with image layers, a selection mask, and buttons to add image, blank, color, text and adjustment layers."></div>
+    <div class="copy">
+      <p class="eyebrow">Studio · layers</p>
+      <h2>Build in layers.<br><span class="alt">Create without limits.</span></h2>
+      <p>Stack photos, cutouts, color fills, text and adjustment layers. Paint masks, move and transform each layer, and change anything later.</p>
+      <ul class="points">
+        <li><b>Masks you can repaint</b> on any layer, kept at full resolution.</li>
+        <li><b>Text layers</b> with your own fonts, spacing and backgrounds.</li>
+        <li><b>Copy and paste layers</b> between projects.</li>
+        <li><b>Live editing</b> that stays sharp at any zoom.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="feature flip">
+    <div class="phone"><img loading="lazy" src="assets/shots/selective-phone-960.webp" srcset="assets/shots/selective-phone-480.webp 480w, assets/shots/selective-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="A before and after split: a yellow ball and rubber duck kept in color while the background turns black and white."></div>
+    <div class="copy">
+      <p class="eyebrow">Studio · selections</p>
+      <h2>Your colors.<br><span class="warm">Your rules.</span></h2>
+      <p>Select part of a picture and every Adjust, Light and Effects change stays inside it, as a region edit you can reopen and change. Drag the split to compare with the original.</p>
+      <ul class="points">
+        <li><b>Smart select:</b> tap an object to pick exactly that object.</li>
+        <li><b>Wand, Lasso, Rectangle and Ellipse</b> for everything else. The Wand picks by color, subject or person.</li>
+        <li><b>Remove:</b> select something and it's filled in from its surroundings.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div class="phone"><img loading="lazy" src="assets/shots/precise-phone-960.webp" srcset="assets/shots/precise-phone-480.webp 480w, assets/shots/precise-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="The Effects tab with a Vignette card: color, horizontal and vertical stretch, reach and soft edge sliders."></div>
+    <div class="copy">
+      <p class="eyebrow">Studio · adjust and effects</p>
+      <h2>Fine control.<br><span class="alt">Simple editing.</span></h2>
+      <p>Every tool is a card with a switch, a line saying what it does, and sliders you can type an exact value into.</p>
+      <div class="tags" aria-label="Some of the tools">
+        <span>Looks</span><span>Light</span><span>Color</span><span>Tone Curve</span><span>Color Ramp</span><span>Color Mixer</span><span>Crop &amp; Straighten</span><span>Vignette</span><span>Lens Flare</span><span>Clone</span><span>Heal</span><span>Draw</span>
+      </div>
+      <ul class="points">
+        <li><b>Clone and Heal are non-destructive,</b> so you can change or delete any stroke later.</li>
+        <li><b>Undo everything,</b> across layers, masks and strokes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="ai" class="wrap sec">
+  <div class="panel glass">
+    <p class="eyebrow">On-device AI · optional</p>
+    <h2>AI that helps.<br><span class="alt">It never paints for you.</span></h2>
+    <p class="lede" style="margin:0">Add-on models download once, when you choose, and then run on your iPhone, offline. They help you select, clean and measure your own photos. They never generate pictures, and no photo leaves your phone. Every tool works without them.</p>
+    <div class="cards">
+      <div class="card"><span class="spec">Smart Select</span><p>Tap an object in Studio, Cutout or Remove Background to pick exactly that object. An HD model follows fine edges.</p></div>
+      <div class="card"><span class="spec">Clean Up</span><p>Takes sensor noise out of a grainy photo layer.</p></div>
+      <div class="card"><span class="spec">AI Upscale</span><p>Enlarges a picture on export by rebuilding detail instead of blurring it.</p></div>
+      <div class="card"><span class="spec">AI Depth</span><p>Estimates a scene's depth or a surface's shape from one photo, for depth layers and materials.</p></div>
+      <div class="card"><span class="spec">AI Normals</span><p>Estimates which way each part of a surface faces, for convincing normal maps.</p></div>
+      <div class="card"><span class="spec">Open models</span><p>Built on open-source work with permissive licenses, listed in the app and on the <a href="https://lilbomtek22.github.io/whittle-privacy/support.html">support page</a>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="materials" class="wrap">
+  <div class="feature">
+    <div class="phone"><img loading="lazy" src="assets/shots/materials-phone-960.webp" srcset="assets/shots/materials-phone-480.webp 480w, assets/shots/materials-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="The Material editor's 3D view of a concrete surface, with Height source, Depth, Shadows and Midtones controls."></div>
+    <div class="copy">
+      <p class="eyebrow">Materials · for 3D and games</p>
+      <h2>Real surfaces.<br><span class="alt">3D materials.</span></h2>
+      <p>Photograph a wall, a floor or a tree trunk and turn it into a lit, tileable material. Shape the bumps, shine and color, and see it live in 3D before you export.</p>
+      <ul class="points">
+        <li><b>Seamless tiles.</b> Straighten the surface, blend the seams and even out the light so it repeats cleanly.</li>
+        <li><b>Full texture sets:</b> base color, normal, height, roughness, metallic and ambient occlusion.</li>
+        <li><b>One-tap presets</b> for Unity, Godot, Blender and Unreal, with OpenGL or DirectX normals and packed ORM or Mask Map.</li>
+        <li><b>USDZ export</b> for Quick Look and AR.</li>
+      </ul>
+      <p class="spec" style="margin-top:20px">PNG · 16-bit PNG · 32-bit EXR height · USDZ</p>
+    </div>
+  </div>
+
+  <div class="panel glass" id="cutouts">
+    <p class="eyebrow">Cutouts</p>
+    <h2>Lift anything <span class="warm">off its background.</span></h2>
+    <p class="lede" style="margin:0">Cutout picks the main subject for you. Refine it with Smart, Wand, Brush, Refine and Curve tools, then shape the whole outline. The edge settings stay editable after you save, and a cutout drops straight into Studio as a layer.</p>
+  </div>
+</section>
+
+<section id="library" class="wrap">
+  <div class="feature flip">
+    <div class="phone"><img loading="lazy" src="assets/shots/library-phone-960.webp" srcset="assets/shots/library-phone-480.webp 480w, assets/shots/library-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="The Library: 21 photos, 44 versions and one collection using 101.3 MB, above a grid of edited photos."></div>
+    <div class="copy">
+      <p class="eyebrow">Library · versions</p>
+      <h2>More edits.<br><span class="warm">Less storage.</span></h2>
+      <p>Every edit is saved as a new version of the photo, and the original is always kept. Versions are saved as the instructions that make them, not as duplicate photos, so trying ten looks doesn't cost ten copies.</p>
+      <ul class="points">
+        <li><b>Reopen any version</b> and keep changing it.</li>
+        <li><b>Collections and search</b> keep projects tidy.</li>
+        <li><b>Storage you can see:</b> the Library shows exactly what it uses.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div class="phone"><img loading="lazy" src="assets/shots/export-phone-960.webp" srcset="assets/shots/export-phone-480.webp 480w, assets/shots/export-phone-960.webp 960w" sizes="(max-width:860px) 340px, 400px" width="960" height="2052" alt="Export Project: whole project or current version only, a Location switch, and Share, Save to Files and Send to Device."></div>
+    <div class="copy">
+      <p class="eyebrow">Projects · export</p>
+      <h2>Take your work.<br><span class="alt">Keep editing.</span></h2>
+      <p>Export a whole project as a .whittle file with every version and what it's built on, and open it on another iPhone to carry on where you left off.</p>
+      <ul class="points">
+        <li><b>Send to Device</b> moves a project to another iPhone nearby, after you check a 6-digit code.</li>
+        <li><b>Location stays out</b> of exports and shared files unless you turn it on.</li>
+        <li><b>Export as JPEG, HEIC, PNG or TIFF,</b> at the size you choose.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="wrap sec">
+  <p class="eyebrow">Pricing</p>
+  <h2>Try everything.<br><span class="alt">Pay once if you love it.</span></h2>
+  <div class="price">
+    <div class="tier glass">
+      <h3>Free download</h3>
+      <p class="amt">$0</p>
+      <ul class="points">
+        <li><b>Every tool</b> to use, with no time limit.</li>
+        <li><b>The camera and Remote Camera,</b> free for good.</li>
+        <li><b>Photos as you shot them</b> always export free, along with camera filter copies and live cutouts.</li>
+        <li><b>10 free exports</b> of edited work.</li>
+      </ul>
+    </div>
+    <div class="tier glass full">
+      <h3>Full Version</h3>
+      <p class="amt">$4.99 <small>once</small></p>
+      <ul class="points">
+        <li><b>Unlimited exports</b> of edited work.</li>
+        <li><b>Family Sharing</b> on, so your family can use it too.</li>
+        <li><b>Restore anytime</b> on a new phone with the same Apple Account.</li>
+      </ul>
+      <div class="cta-row" style="margin-top:22px"><a class="btn btn-store" href="https://apps.apple.com/us/app/whittle-studio/id6821607387">Download free</a></div>
+    </div>
+  </div>
+  <p class="fineprint">Price in US dollars. Apple shows the price for your country in the App Store.</p>
+</section>
+
+<section id="gallery" class="wrap sec" aria-labelledby="gal-h">
+  <div class="gallery-head">
+    <div><p class="eyebrow">Screenshots</p><h2 id="gal-h" style="margin:0">A look inside</h2></div>
+    <div class="gal-btns"><button type="button" id="gal-prev" aria-label="Previous screenshot">‹</button><button type="button" id="gal-next" aria-label="Next screenshot">›</button></div>
+  </div>
+  <div class="gallery" id="gal" tabindex="0" aria-label="App screenshots, scroll sideways">
+    <figure><img loading="lazy" src="assets/shots/home-420.webp" srcset="assets/shots/home-420.webp 420w, assets/shots/home-840.webp 840w" sizes="260px" width="420" height="913" alt="One app. Every tool. The Home screen."><figcaption>Home</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/camera-420.webp" srcset="assets/shots/camera-420.webp 420w, assets/shots/camera-840.webp 840w" sizes="260px" width="420" height="913" alt="Your shot. Your control. The manual camera."><figcaption>Manual camera</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/layers-420.webp" srcset="assets/shots/layers-420.webp 420w, assets/shots/layers-840.webp 840w" sizes="260px" width="420" height="913" alt="Build in layers. The Layers sheet."><figcaption>Layers and masking</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/selective-420.webp" srcset="assets/shots/selective-420.webp 420w, assets/shots/selective-840.webp 840w" sizes="260px" width="420" height="913" alt="Your colors. Your rules. Selective editing."><figcaption>Selective editing</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/precise-420.webp" srcset="assets/shots/precise-420.webp 420w, assets/shots/precise-840.webp 840w" sizes="260px" width="420" height="913" alt="Fine control. Simple editing. The Effects tab."><figcaption>Precise editing</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/remote-420.webp" srcset="assets/shots/remote-420.webp 420w, assets/shots/remote-840.webp 840w" sizes="260px" width="420" height="913" alt="Two devices. One camera. Remote Camera."><figcaption>Remote Camera</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/materials-420.webp" srcset="assets/shots/materials-420.webp 420w, assets/shots/materials-840.webp 840w" sizes="260px" width="420" height="913" alt="Real surfaces. 3D materials. The Material editor."><figcaption>3D materials</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/library-420.webp" srcset="assets/shots/library-420.webp 420w, assets/shots/library-840.webp 840w" sizes="260px" width="420" height="913" alt="More edits. Less storage. The Library."><figcaption>Storage-efficient Library</figcaption></figure>
+    <figure><img loading="lazy" src="assets/shots/export-420.webp" srcset="assets/shots/export-420.webp 420w, assets/shots/export-840.webp 840w" sizes="260px" width="420" height="913" alt="Take your work. Keep editing. Export Project."><figcaption>Project export</figcaption></figure>
+  </div>
+</section>
+
+<section id="faq" class="wrap sec">
+  <p class="eyebrow">Questions</p>
+  <h2>Good to know</h2>
+  <div class="faq">
+    <details class="glass"><summary>Is Whittle Studio a subscription?</summary><p>No. The app is free to download and every tool is free to use. The Full Version is a single purchase that unlocks unlimited exports of edited work. Nothing renews.</p></details>
+    <details class="glass"><summary>Do I need an account?</summary><p>No. There is no sign-up and no login. Purchases go through your Apple Account, and Apple handles the payment.</p></details>
+    <details class="glass"><summary>Where are my photos stored?</summary><p>On your iPhone, in the app's own storage. Whittle has no servers that receive your pictures. Read the <a href="https://lilbomtek22.github.io/whittle-privacy/">privacy policy</a> for the details.</p></details>
+    <details class="glass"><summary>Do the AI tools need the internet?</summary><p>Only once, to download a model when you tap Download in Settings, then AI Models. After that they run on your phone and work offline. Every tool still works without them.</p></details>
+    <details class="glass"><summary>Can it shoot RAW and long exposures?</summary><p>Yes. Whittle can keep the original RAW (DNG) and take long exposures of up to 300 seconds, built from many back-to-back frames.</p></details>
+    <details class="glass"><summary>Which game engines do the materials work with?</summary><p>Export presets set up texture sets for Unity, Godot, Blender and Unreal: normal map direction, packed roughness maps and file names. You can also export a USDZ for Quick Look and AR.</p></details>
+    <details class="glass"><summary>What does Remote Camera need?</summary><p>Two iPhones with Whittle Studio, near each other. Turn on Ready as a Camera on the camera phone and allow the other device the first time it connects.</p></details>
+  </div>
+</section>
+
+<section id="press" class="wrap sec">
+  <p class="eyebrow">Press kit</p>
+  <h2>Writing about Whittle?</h2>
+  <p class="lede" style="margin:0">Facts, screenshots and the icon in one place. Use them freely in coverage of the app.</p>
+  <div class="press">
+    <dl class="facts glass">
+      <div><dt>Name</dt><dd>Whittle Studio</dd></div>
+      <div><dt>Developer</dt><dd>Dominic Feldi, independent developer</dd></div>
+      <div><dt>Platform</dt><dd>iPhone, iOS 26 or later</dd></div>
+      <div><dt>Category</dt><dd>Photo &amp; Video, Design</dd></div>
+      <div><dt>Released</dt><dd>November 2026</dd></div>
+      <div><dt>Price</dt><dd>Free download. Full Version $4.99 (US), one-time purchase</dd></div>
+      <div><dt>Business model</dt><dd>No subscription, no ads, no account</dd></div>
+      <div><dt>Privacy</dt><dd>Photos stay on the device; optional AI models run on device</dd></div>
+      <div><dt>Press contact</dt><dd><span style="user-select:all">supportwhittle@gmail.com</span></dd></div>
+    </dl>
+    <div class="kit glass">
+      <h3>About Whittle Studio</h3>
+      <p>Whittle Studio puts a manual camera, a layer-based photo editor, cutouts and a 3D material maker into one iPhone app. It is built by one independent developer who got tired of subscriptions and sign-up screens in creative software, and promised that anything made under his name is pay once, with no subscriptions, no ads and no unnecessary accounts.</p>
+      <p>Photographers get manual focus, ISO, shutter and white balance, RAW, five-minute long exposures and a free Remote Camera. Editors get layers, masks, selections and non-destructive retouching, with every version saved as lightweight instructions. 3D artists can photograph a surface and export a seamless PBR texture set for Unity, Godot, Blender or Unreal.</p>
+      <div class="dl">
+        <a class="btn btn-store" href="press/whittle-studio-press-kit.zip">Download press kit (ZIP)</a>
+        <a class="btn btn-ghost" href="assets/icon-512.png">App icon</a>
+      </div>
+      <p class="fineprint" style="margin:0">ZIP, about 14 MB: nine App Store screenshots (1206 × 2622 PNG), app icon in light and dark at 1024 px, and the aperture mark.</p>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="closer glass">
+    <img class="icon" src="assets/icon-256.webp" width="256" height="256" alt="Whittle Studio app icon: a wood-grain aperture">
+    <div><h2>One app. Every tool.<br><span class="alt">No strings.</span></h2><p>Free to download on iPhone.</p></div>
+    <a class="btn btn-store big" href="https://apps.apple.com/us/app/whittle-studio/id6821607387"><span><span class="sub">Download on the</span><span class="lg">App Store</span></span></a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dominic Feldi. Apple, iPhone and App Store are trademarks of Apple Inc.</span>
+    <nav aria-label="Footer">
+      <a href="https://lilbomtek22.github.io/whittle-privacy/support.html">Support</a>
+      <a href="https://lilbomtek22.github.io/whittle-privacy/">Privacy Policy</a>
+      <a href="#press">Press</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var g=document.getElementById('gal');if(!g)return;
+  function step(d){var f=g.querySelector('figure');var w=f?f.getBoundingClientRect().width+16:260;g.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+  document.getElementById('gal-prev').addEventListener('click',function(){step(-1)});
+  document.getElementById('gal-next').addEventListener('click',function(){step(1)});
+  g.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+})();
+</script>
+</body>
+</html>
